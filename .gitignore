@@ -17,12 +17,16 @@ instance/
 
 # Android/Gradle generated output
 AndroidImageConverter/.gradle/
+AndroidImageConverter/.android-user/
+AndroidImageConverter/.gradle-user-home*/
+AndroidImageConverter/.gradle-project-release/
 AndroidImageConverter/build/
 AndroidImageConverter/app/build/
 AndroidImageConverter/local.properties
 AndroidImageConverter/keystore.properties
 AndroidImageConverter/*.jks
 AndroidImageConverter/hs_err_pid*.log
+AndroidImageConverter/.tmp_*
 
 # OS files
 Thumbs.db

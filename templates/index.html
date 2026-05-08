@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f8f6f1" />
+    <title>PixConvert Studio</title>
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  </head>
+  <body>
+    <main class="page-shell">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">PixConvert Studio</p>
+          <h1>Convert images, package PDFs, and keep the workflow in one place.</h1>
+          <p class="lead">
+            A warmer, cleaner interface inspired by your reference sample, now expanded with
+            practical PDF tools for day-to-day document work.
+          </p>
+
+          <div class="hero-stats" aria-label="quick summary">
+            <article>
+              <strong>{{ formats|length }}</strong>
+              <span>image formats</span>
+            </article>
+            <article>
+              <strong>7</strong>
+              <span>document tools</span>
+            </article>
+            <article>
+              <strong>50 MB</strong>
+              <span>upload budget</span>
+            </article>
+          </div>
+        </div>
+
+        <aside class="hero-visual" aria-hidden="true">
+          <div class="visual-frame">
+            <div class="visual-split">
+              <div class="visual-pane visual-pane-left"></div>
+              <div class="visual-pane visual-pane-right"></div>
+            </div>
+            <div class="floating-card floating-card-top">
+              <span>Image</span>
+              <strong>PNG to WebP</strong>
+            </div>
+            <div class="floating-card floating-card-bottom">
+              <span>Docs</span>
+              <strong>Merge + Preview</strong>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <section class="workspace">
+        <div class="tool-switcher" role="tablist" aria-label="Conversion tools">
+          <button class="tool-tab is-active" type="button" role="tab" aria-selected="true" data-tool-target="image-convert">
+            Image Converter
+          </button>
+          <button class="tool-tab" type="button" role="tab" aria-selected="false" data-tool-target="image-to-pdf">
+            Images to PDF
+          </button>
+          <button class="tool-tab" type="button" role="tab" aria-selected="false" data-tool-target="pdf-to-images">
+            PDF to Images
+          </button>
+          <button class="tool-tab" type="button" role="tab" aria-selected="false" data-tool-target="merge-pdf">
+            Merge PDFs
+          </button>
+          <button class="tool-tab" type="button" role="tab" aria-selected="false" data-tool-target="extract-pages">
+            Extract Pages
+          </button>
+          <button class="tool-tab" type="button" role="tab" aria-selected="false" data-tool-target="pdf-viewer">
+            PDF Viewer
+          </button>
+          <button class="tool-tab" type="button" role="tab" aria-selected="false" data-tool-target="docx-viewer">
+            DOCX Viewer
+          </button>
+        </div>
+
+        <div class="panel-stack">
+          <section class="tool-panel is-active" role="tabpanel" data-tool-panel="image-convert">
+            <div class="panel-copy">
+              <p class="panel-tag">Image workflow</p>
+              <h2>Convert any uploaded image into the format you need.</h2>
+              <p>
+                Ideal for quick exports when you need JPEG, PNG, WebP, BMP, TIFF, or another
+                supported target format.
+              </p>
+              <div class="format-cloud">
+                {% for fmt in formats[:10] %}
+                <span>{{ fmt }}</span>
+                {% endfor %}
+              </div>
+            </div>
+
+            <form action="/convert" method="post" enctype="multipart/form-data" class="tool-form" data-download-form>
+              <label for="image">Choose image</label>
+              <input id="image" name="image" type="file" accept="image/*" required />
+
+              <label for="target_format">Convert to</label>
+              <select id="target_format" name="target_format" required>
+                {% for fmt in formats %}
+                <option value="{{ fmt }}">{{ fmt }}</option>
+                {% endfor %}
+              </select>
+
+              <button type="submit">Convert and download</button>
+              <p class="tool-status" aria-live="polite"></p>
+            </form>
+          </section>
+
+          <section class="tool-panel" role="tabpanel" data-tool-panel="image-to-pdf">
+            <div class="panel-copy">
+              <p class="panel-tag">PDF workflow</p>
+              <h2>Bundle multiple images into a single PDF.</h2>
+              <p>
+                Upload one or more images in order. The app compiles them into a compact document
+                ready to share or print.
+              </p>
+            </div>
+
+            <form action="/pdf/image-to-pdf" method="post" enctype="multipart/form-data" class="tool-form" data-download-form>
+              <label for="images">Choose images</label>
+              <input id="images" name="images" type="file" accept="image/*" multiple required />
+
+              <button type="submit">Create PDF</button>
+              <p class="tool-status" aria-live="polite"></p>
+            </form>
+          </section>
+
+          <section class="tool-panel" role="tabpanel" data-tool-panel="pdf-to-images">
+            <div class="panel-copy">
+              <p class="panel-tag">PDF workflow</p>
+              <h2>Turn selected PDF pages into a PNG image set.</h2>
+              <p>
+                Upload a PDF, optionally mention specific pages, and receive a ZIP archive
+                containing only the page images you want.
+              </p>
+            </div>
+
+            <form action="/pdf/to-images" method="post" enctype="multipart/form-data" class="tool-form" data-download-form>
+              <label for="pdf_file">Choose PDF</label>
+              <input id="pdf_file" name="pdf_file" type="file" accept="application/pdf" required />
+
+              <label for="pdf_page_spec">Pages to export</label>
+              <input
+                id="pdf_page_spec"
+                name="page_spec"
+                type="text"
+                inputmode="text"
+                placeholder="Optional: all pages or 1,3,5-7"
+              />
+
+              <button type="submit">Export pages as ZIP</button>
+              <p class="tool-status" aria-live="polite"></p>
+            </form>
+          </section>
+
+          <section class="tool-panel" role="tabpanel" data-tool-panel="merge-pdf">
+            <div class="panel-copy">
+              <p class="panel-tag">PDF workflow</p>
+              <h2>Merge multiple PDFs into one final document.</h2>
+              <p>
+                Use this when you need to combine receipts, chapters, or scanned pages without
+                opening separate desktop software.
+              </p>
+            </div>
+
+            <form action="/pdf/merge" method="post" enctype="multipart/form-data" class="tool-form" data-download-form>
+              <label for="pdf_files">Choose PDFs</label>
+              <input id="pdf_files" name="pdf_files" type="file" accept="application/pdf" multiple required />
+
+              <button type="submit">Merge PDFs</button>
+              <p class="tool-status" aria-live="polite"></p>
+            </form>
+          </section>
+
+          <section class="tool-panel" role="tabpanel" data-tool-panel="extract-pages">
+            <div class="panel-copy">
+              <p class="panel-tag">PDF workflow</p>
+              <h2>Extract only the pages you want.</h2>
+              <p>
+                Enter pages like <code>1,3,5-7</code> to make a trimmed PDF without touching the
+                original source file.
+              </p>
+            </div>
+
+            <form action="/pdf/extract" method="post" enctype="multipart/form-data" class="tool-form" data-download-form>
+              <label for="source_pdf">Choose PDF</label>
+              <input id="source_pdf" name="source_pdf" type="file" accept="application/pdf" required />
+
+              <label for="page_spec">Pages to extract</label>
+              <input
+                id="page_spec"
+                name="page_spec"
+                type="text"
+                inputmode="text"
+                placeholder="Example: 1,3,5-7"
+                required
+              />
+
+              <button type="submit">Extract selected pages</button>
+              <p class="tool-status" aria-live="polite"></p>
+            </form>
+          </section>
+
+          <section class="tool-panel tool-panel-viewer" role="tabpanel" data-tool-panel="pdf-viewer">
+            <div class="panel-copy">
+              <p class="panel-tag">PDF workflow</p>
+              <h2>Preview PDF files directly inside the app.</h2>
+              <p>
+                Load a PDF and read it in an embedded browser viewer without downloading it first
+                or opening a separate desktop app.
+              </p>
+              <p>
+                This works well for quick page checks before extracting, merging, or exporting the
+                document into images.
+              </p>
+            </div>
+
+            <div class="viewer-shell">
+              <form class="tool-form" data-viewer-form data-viewer-kind="pdf">
+                <label for="pdf_viewer_file">Choose PDF</label>
+                <input
+                  id="pdf_viewer_file"
+                  name="document_file"
+                  type="file"
+                  accept=".pdf,application/pdf"
+                  required
+                />
+
+                <button type="submit">Preview PDF</button>
+                <p class="tool-status" aria-live="polite"></p>
+              </form>
+
+              <section class="viewer-stage" aria-live="polite">
+                <div class="viewer-topbar">
+                  <p class="viewer-meta" data-viewer-meta>No document loaded.</p>
+                  <a class="viewer-link" data-viewer-link href="#" target="_blank" rel="noreferrer" hidden>
+                    Open full view
+                  </a>
+                </div>
+
+                <div class="viewer-canvas is-empty" data-viewer-canvas>
+                  <p class="viewer-placeholder">
+                    Upload a PDF file to preview it here with the browser's built-in PDF reader.
+                  </p>
+                </div>
+              </section>
+            </div>
+          </section>
+
+          <section class="tool-panel tool-panel-viewer" role="tabpanel" data-tool-panel="docx-viewer">
+            <div class="panel-copy">
+              <p class="panel-tag">Document workflow</p>
+              <h2>Preview DOCX files as readable HTML.</h2>
+              <p>
+                Upload a Word document and the app renders its text and tables into a clean
+                in-app preview.
+              </p>
+              <p>
+                Use this when you want a quick content check without launching a full office app.
+              </p>
+            </div>
+
+            <div class="viewer-shell">
+              <form class="tool-form" data-viewer-form data-viewer-kind="docx">
+                <label for="docx_viewer_file">Choose DOCX</label>
+                <input
+                  id="docx_viewer_file"
+                  name="document_file"
+                  type="file"
+                  accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                  required
+                />
+
+                <button type="submit">Preview DOCX</button>
+                <p class="tool-status" aria-live="polite"></p>
+              </form>
+
+              <section class="viewer-stage" aria-live="polite">
+                <div class="viewer-topbar">
+                  <p class="viewer-meta" data-viewer-meta>No document loaded.</p>
+                  <a class="viewer-link" data-viewer-link href="#" target="_blank" rel="noreferrer" hidden>
+                    Open full view
+                  </a>
+                </div>
+
+                <div class="viewer-canvas is-empty" data-viewer-canvas>
+                  <p class="viewer-placeholder">
+                    Upload a DOCX file to preview its text and tables here.
+                  </p>
+                </div>
+              </section>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+  </body>
+</html>

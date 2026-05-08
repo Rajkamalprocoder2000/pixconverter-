@@ -1,0 +1,9 @@
+{
+  "name": "PixConvert Studio",
+  "short_name": "PixConvert",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8f6f1",
+  "theme_color": "#f8f6f1",
+  "description": "Image converter and PDF toolkit built with Flask."
+}
